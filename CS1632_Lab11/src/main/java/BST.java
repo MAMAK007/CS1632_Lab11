@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Vector;
 
 public class BST<T extends Comparable> {
     private Node<T> root;
@@ -197,5 +198,35 @@ public class BST<T extends Comparable> {
         return doGetValuesInOrder(root,new ArrayList<T>());
     }
     public Integer getHeight() { return calcTreeHeight(root); }
+    // Range query:  Visits only subtrees that could contain
+    // values strictly between low and high, collecting matches into vals.
+    private Vector<T> doGetValuesInRange(Node<T> curr, T low, T high, Vector<T> vals) {
+        if (curr == null) return vals;
+        int cLo = curr.getData().compareTo(low);
+        int cHi = curr.getData().compareTo(high);
+        if (cLo <= 0) {
+            // curr <= low: curr and its whole left subtree are too small,
+            // so skip the left side and look only to the right.
+            return doGetValuesInRange(curr.getRight(),low,high,vals);
+        }
+        else {
+            if (cHi >= 0) {
+                // curr >= high: curr and its whole right subtree are too big,
+                // so skip the right side and look only to the left.
+                return doGetValuesInRange(curr.getLeft(),low,high,vals);
+            }
+            else {
+                // low < curr < high: keep it, then both sides may hold more
+                // matches. Recursing left, then adding, then going right keeps
+                // the result sorted (in-order order).
+                doGetValuesInRange(curr.getLeft(),low,high,vals);
+                vals.add(curr.getData());
+                return doGetValuesInRange(curr.getRight(),low,high,vals);
+            }
+        }
+    }
+    public Vector<T> getValuesInRange(T low, T high) {
+        return doGetValuesInRange(root,low,high,new Vector<T>());
+    }
 
 }

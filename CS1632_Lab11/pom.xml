@@ -20,10 +20,24 @@
             <version>4.13.1</version>
             <scope>test</scope>
         </dependency>
+        <!-- CHANGED: pinned to a concrete version (was RELEASE) and paired
+             with an explicit junit-platform-launcher below, so the launcher
+             matches the engine. RELEASE resolves to the newest Jupiter, which
+             can require a newer platform than Eclipse's test runner provides,
+             causing 'TestEngine junit-jupiter failed to discover tests'. -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>RELEASE</version>
+            <version>5.13.4</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- ADDED: matching platform launcher (Jupiter 5.13.x pairs with
+             Platform 1.13.x). With this on the test classpath, Eclipse uses the
+             project's launcher version instead of injecting its own. -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <version>1.13.4</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.util.Vector;
 
 public class Main {
 
@@ -28,7 +29,7 @@ public class Main {
         int option;
         int val;
         do {
-            System.out.print("\n0 - Quit, 1 - Insert, 2 - Find, 3 - Remove, 4 - PrintTrees: ");
+            System.out.print("\n0 - Quit, 1 - Insert, 2 - Find, 3 - Remove, 4 - PrintTrees, 5 - RangeQuery: ");
             option = scanner.nextInt();
             switch (option) {
                 case 0:
@@ -84,6 +85,17 @@ public class Main {
                     myTree.printTree();
                     System.out.println("\nRecursively built tree:");
                     myRTree.printTree();
+                    break;
+                // Range query: Reads a low and a high number, then walks
+                // the BST collecting every value strictly between them, skipping
+                // subtrees that cannot contain a value in the range.
+                case 5:
+                    System.out.print("Low value: ");
+                    val = scanner.nextInt();
+                    System.out.print("High value: ");
+                    int high = scanner.nextInt();
+                    Vector<Integer> inRange = myTree.getValuesInRange(val,high);
+                    System.out.println("Values between " + val + " and " + high + ": " + inRange);
                     break;
             }
         } while (option != 0);

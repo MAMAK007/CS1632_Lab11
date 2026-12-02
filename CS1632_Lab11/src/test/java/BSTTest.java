@@ -3,6 +3,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
+import java.util.Vector;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -221,6 +222,111 @@ class BSTTest {
             currValues.remove(currValues.get(indx));
             vInTree = myTree.getValuesInOrder();
             assertTrue(arraysEqual(currValues,vInTree));
+        }
+    }
+// ---------- Lab 11: range query tests ----------
+
+// Helper: element-by-element comparison of two Vectors, mirroring arraysEqual.
+    private static Boolean vectorsEqual(Vector<Integer> v1, Vector<Integer> v2) {
+        if (v1.size() != v2.size()) return false;
+        for (int i = 0; i < v1.size(); i++) {
+            if (v1.get(i).compareTo(v2.get(i)) != 0) return false;
+        }
+        return true;
+    }
+
+    // Helper: builds the tree from the lab handout (pre-order insertion of
+    // 50 25 10 15 30 80 60 70 90 95 reproduces exactly that BST).
+    private BST<Integer> buildLabTree() {
+        BST<Integer> tree = new BST<Integer>();
+        int[] vals = {50,25,10,15,30,80,60,70,90,95};
+        for (int v : vals) {
+            tree.insert(v);
+        }
+        return tree;
+    }
+
+    // Builds a Vector literal from varargs, so expected results read naturally.
+    private Vector<Integer> vec(Integer... vals) {
+        Vector<Integer> v = new Vector<Integer>();
+        for (Integer x : vals) {
+            v.add(x);
+        }
+        return v;
+    }
+
+    @Test
+    void testRangeExampleFromLab() {
+        // The exact example from the handout: low 35, high 75 -> 50, 60, 70.
+        BST<Integer> tree = buildLabTree();
+        Vector<Integer> inRange = tree.getValuesInRange(35,75);
+        assertTrue(vectorsEqual(inRange,vec(50,60,70)));
+    }
+
+    @Test
+    void testRangeBoundariesExclusive() {
+        // Values equal to low or high must NOT be included (strictly between).
+        // 50 and 80 exist in the tree, so choosing them as the bounds tests
+        // that the boundary values themselves are excluded.
+        BST<Integer> tree = buildLabTree();
+        Vector<Integer> inRange = tree.getValuesInRange(50,80);
+        assertTrue(vectorsEqual(inRange,vec(60,70)));
+
+        // Just one value (25) lies strictly inside that gap.
+        inRange = tree.getValuesInRange(15,30);
+        assertTrue(vectorsEqual(inRange,vec(25)));
+
+        // But a half-open pick of the same gap does catch both: (10,95) holds 15..90.
+        inRange = tree.getValuesInRange(10,95);
+        assertTrue(vectorsEqual(inRange,vec(15,25,30,50,60,70,80,90)));
+    }
+
+    @Test
+    void testRangeDegenerate() {
+        BST<Integer> tree = buildLabTree();
+
+        // Range entirely below or above every value: nothing in it.
+        assertTrue(vectorsEqual(tree.getValuesInRange(-100,0),vec()));
+        assertTrue(vectorsEqual(tree.getValuesInRange(100,200),vec()));
+
+        // Empty tree: no traversal possible, must return an empty Vector
+        // rather than crash (the null-root base case).
+        BST<Integer> empty = new BST<Integer>();
+        assertTrue(vectorsEqual(empty.getValuesInRange(0,100),vec()));
+
+        // Whole tree captured by a generous range.
+        Vector<Integer> inRange = tree.getValuesInRange(-1,101);
+        assertTrue(vectorsEqual(inRange,vec(10,15,25,30,50,60,70,80,90,95)));
+    }
+
+    @Test
+    void testRangeAgainstOracle() {
+        // Randomized cross-check: the oracle is a sorted ArrayList filtered by
+        // the range predicate, computed independently of the tree. Any value
+        // the tree returns that the oracle lacks (or ordering mismatch) fails.
+        int N = 1000;
+        Random random = new Random();
+        BST<Integer> myTree = new BST<>();
+        ArrayList<Integer> currValues = new ArrayList<Integer>();
+        for (int i = 0; i < N; i++) {
+            Integer x = random.nextInt(100000);
+            myTree.insert(x);
+            currValues.add(x);
+        }
+        Collections.sort(currValues);
+        for (int trial = 0; trial < 100; trial++) {
+            int a = random.nextInt(100000);
+            int b = random.nextInt(100000);
+            int low = Math.min(a,b);
+            int high = Math.max(a,b);
+            Vector<Integer> expected = new Vector<Integer>();
+            for (Integer x : currValues) {
+                if ((x.compareTo(low) > 0) && (x.compareTo(high) < 0)) {
+                    expected.add(x);
+                }
+            }
+            Vector<Integer> inRange = myTree.getValuesInRange(low,high);
+            assertTrue(vectorsEqual(inRange,expected));
         }
     }
 
